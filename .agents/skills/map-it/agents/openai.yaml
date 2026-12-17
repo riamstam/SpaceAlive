@@ -1,0 +1,4 @@
+interface:
+  display_name: "map-it"
+  short_description: "Create a room-specific show with a webcam and projector"
+  default_prompt: "Use $map-it to make a projection mapping show in my room."

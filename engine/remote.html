@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>SpaceAlive · 投影控制台</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f4f4;--dim:#a4a8ae;--accent:#bbf6cb;--line:#34363c}
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:var(--ink);font:15px system-ui,sans-serif}
+main{width:min(100%,600px);padding:clamp(20px,5vw,36px);margin:auto}
+header,section,.row,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:22px;border-bottom:1px solid var(--line)}
+header strong{letter-spacing:-.6px;font-size:20px;display:flex;gap:10px;align-items:center}
+svg{width:26px;height:26px}
+small,.readout,output{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+small{margin-right:auto}
+#link{color:var(--dim);font-size:13px}
+#link.live{color:var(--accent)}
+h1{font-size:clamp(30px,7vw,46px);margin:10px 0;letter-spacing:-.045em;line-height:1.13}
+#phase{margin-top:30px;font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent)}
+#note{min-height:44px;color:var(--dim);line-height:1.5;margin:6px 0 16px}
+button,input{cursor:pointer;accent-color:var(--accent);touch-action:manipulation}
+button{color:inherit;background:#26282e;font:600 14px system-ui;min-height:46px;border:0;border-radius:12px;padding:0 16px}
+button:active{transform:scale(.97)}
+button:hover{filter:brightness(1.13)}
+:disabled{opacity:.42;cursor:default}
+fieldset{border:0;padding:0;min-width:0;margin:0}
+input{margin:0;width:100%;height:34px}
+section{margin:20px 0 32px;gap:8px}
+section button{padding:0 10px;flex:1}
+#fields{border-top:1px solid var(--line);margin:18px 0;padding-top:18px}
+#fields[hidden],fieldset[hidden]{display:none}
+#play{background:var(--accent);color:#142219;flex:2;min-height:56px;font-size:17px}
+label{min-height:54px}
+label span{min-width:82px}
+output{min-width:42px;text-align:right}
+#mute[aria-pressed=true]{color:var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:20px}
+footer .row{margin-bottom:18px;flex-wrap:wrap}
+#phone{display:block;margin:18px auto}
+#phone[hidden],#pair[hidden]{display:none}
+#pair{text-align:center;background:#202227;border-radius:16px;padding:16px}
+img{display:block;margin:auto;max-width:90%}
+a{display:block;overflow-wrap:anywhere;color:var(--accent);font-size:13px;margin:12px 0}
+[hidden]{display:none!important}
+#sensor{padding:18px;background:#1c2023;border-radius:16px;margin:16px 0 24px}
+#sensor strong{font-size:17px}#sensorStatus{color:var(--accent)}
+#sensor p,details{font-size:14px;color:#c7ccd1;line-height:1.6;overflow-wrap:anywhere}
+#sensorQR{border:10px solid white;border-radius:8px;width:224px;image-rendering:pixelated}
+#preview{max-width:100%;border-radius:8px;margin-top:14px}
+#previewButton{background:var(--accent);color:#142219}
+#sensor .row{flex-wrap:wrap;gap:8px}
+#output{font-size:15px;font-weight:600}
+summary{cursor:pointer}
+</style>
+<main>
+<header><strong><svg viewBox="0 0 30 30" fill="none" stroke="#bbf6cb" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8l8-5 8 5 8-5v19l-8 5-8-5-8 5ZM11 3v19M19 8v19"/></svg>SpaceAlive</strong><small>投影控制台</small><span id="link">正在连接</span></header>
+<div id="phase">待机</div><h1 id="title">投影输出</h1>
+<p id="note" role="status"></p>
+<a id="output" href="/" target="_blank" rel="noopener" hidden>打开投影窗口 ↗</a>
+<aside id="sensor" hidden>
+<div class="row"><strong>手机摄像头</strong><small id="sensorStatus" role="status"></small></div>
+<div id="pairCamera">
+<p>手机和电脑连接同一局域网，用手机相机扫码，在 Chrome 中打开，横放手机后授权后置镜头。</p>
+<img id="sensorQR" alt="手机摄像头一次性配对码" hidden>
+<p id="address"></p>
+<details><summary>首次连接出现证书提示？</summary>
+<p>本机使用临时自签名证书。仅在可信网络核对网址和证书 SHA-256 指纹一致后继续。无法核对请停止连接。无需安装根证书。</p><small id="fingerprint"></small></details></div>
+<p id="cameraNote"></p>
+<div class="row"><button id="previewButton" disabled>拍一张检查画面</button>
+<button id="localCamera" hidden>切回本机摄像头</button></div>
+<img id="preview" alt="最近一次取景" hidden>
+</aside>
+<section id="fields" hidden aria-label="投影测试">
+<button id="test">测试图</button><button id="swap">反转</button><button id="black">黑屏</button>
+</section>
+<fieldset disabled>
+<div class="row readout"><span id="pos">0:00</span><span id="end">—</span></div>
+<input id="seek" aria-label="播放进度" type="range" min="0" max="10" step=".01" value="0">
+<section>
+<button id="restart">从头播放</button><button id="play">播放</button><button id="stop">停止</button>
+</section>
+<label><span>亮度</span><input id="brightness" type="range" min="0" max="1" step=".01" value=".6"><output id="light">60%</output></label>
+<label><span>音量</span><input id="volume" type="range" min="0" max="1" step=".01" value=".5"><output id="level">50%</output></label>
+<div class="row"><small id="audio">无音轨</small><button id="mute">静音</button></div>
+</fieldset>
+<footer><div class="row readout"><span id="pixels">—</span><span id="full">—</span><span id="fps">—</span></div>
+<button id="phone" hidden>配对手机遥控器</button>
+<div id="pair" hidden><img alt="遥控配对二维码"><a></a><small>同一局域网内获得链接的人都可以控制播放，重启服务后失效。</small></div>
+</footer></main>
+<script type="module" src="/remote.js"></script></html>

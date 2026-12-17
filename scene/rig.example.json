@@ -1,0 +1,9 @@
+{
+  "camera": {},
+  "waitMs": 550,
+  "minAmplitude": 6,
+  "maxResidualPx": 4,
+  "minPeriodPx": 28,
+  "levels": [0, 64, 128, 192, 230],
+  "focus": null
+}

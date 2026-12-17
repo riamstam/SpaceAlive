@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceAlive · 手机摄像头</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;background:#101114;color:#f2f4f4;font:16px/1.65 system-ui,sans-serif}
+body{max-width:600px;margin:auto;padding:24px}
+header{font-weight:700;color:#bbf6cb}h1{font-size:26px;margin-bottom:8px}
+p,small{color:#bec1c9;overflow-wrap:anywhere}video{width:100%;max-height:55svh;background:black;border-radius:12px}
+button{width:100%;background:#bbf6cb;color:#13241a;padding:15px;border:none;border-radius:12px;font:600 16px system-ui;margin:14px 0}
+#stop{background:#502b30;color:#ffe3df}
+@media(orientation:landscape){body{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:960px;padding:14px}video{max-height:85vh}h1,p{margin:4px 0}}
+</style>
+<main><header>SpaceAlive　/　手机摄像头</header>
+<h1 id="state" role="status">准备取景</h1>
+<p id="message">请横放手机，固定后置主摄，让整个投影区域入镜。配对后，电脑可在连接期间按需开启镜头并获取照片。</p>
+<small id="host"></small>
+<button id="start">允许使用后置摄像头</button>
+<button id="allowShadow" hidden>开启指影互动</button>
+<small id="privacy" hidden>开启后向配对电脑连续发送低分辨率灰度帧，断开即停止。</small>
+<button id="stop" hidden>关闭摄像头并断开</button>
+<small>请保持页面在前台。切到后台会断开连接。仅传输画面，不使用麦克风。</small></main>
+<div id="screen"></div>
+<script type="module" src="/mobile.js"></script></html>

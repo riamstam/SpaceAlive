@@ -1,0 +1,21 @@
+node_modules/
+.venv/
+.run/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+.npm-cache/
+
+# Local measurements, personal projects, exports and credentials
+scene/*
+!scene/*.example.json
+.env
+.env.*
+*.key
+*.log
+
+*.pem
+*.pfx
+*.npz
+*.crt
