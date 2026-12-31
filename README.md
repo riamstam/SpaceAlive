@@ -1,4 +1,4 @@
-# SpaceAlive · 万物有灵
+# ![SpaceAlive · Open-source interactive projection system](docs/images/spacealive.jpg)
 
 [简体中文](README.zh-CN.md) · [MIT](LICENSE) · 0.2.0 preview
 

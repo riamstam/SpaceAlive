@@ -1,4 +1,4 @@
-# SpaceAlive · 万物有灵
+# ![SpaceAlive 万物有灵 · 开源空间投影交互系统](docs/images/spacealive.jpg)
 
 [English](README.md) · [MIT](LICENSE) · 0.2.0 预览版
 

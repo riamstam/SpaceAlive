@@ -29,6 +29,7 @@ docs/calibration.md
 docs/hardware.md
 docs/images/music-box.png
 docs/images/solar-wind.png
+docs/images/spacealive.jpg
 docs/images/table.png
 docs/images/tide.png
 docs/projection-animation.md

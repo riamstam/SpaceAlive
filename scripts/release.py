@@ -2,6 +2,7 @@
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import re
+from hashlib import sha256
 
 root = Path(__file__).resolve().parents[1]
 names = (root / 'release-files.txt').read_text('utf8').splitlines()
@@ -18,7 +19,11 @@ for name in names:
     if set(path.relative_to(root).parts) & {'.run','.git','node_modules','.venv','projects','dist','local'}:
         raise ValueError(name)
     data = path.read_bytes()
-    if name in images:
+    if name == "docs/images/spacealive.jpg":
+        # Allow only the reviewed, metadata-stripped banner.
+        if sha256(data).hexdigest() != "3c683248d8e96d25611dbd6aaefac7b165483cb0a9a722a9adc99ab6a94daa18":
+            raise ValueError(name)
+    elif name in images:
         if not data.startswith(b'\x89PNG') or any(t in data for t in (b'eXIf',b'iTXt',b'tEXt')):
             raise ValueError(name)
     else:
