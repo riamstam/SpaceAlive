@@ -3,13 +3,30 @@ const {spawn}=require('node:child_process')
 const fs=require('node:fs')
 const {createInterface}=require('node:readline')
 const {pathToFileURL}=require('node:url')
-const base='http://127.0.0.1:8420/sensor'
+const port=Number(process.env.PORT||8420)
+if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid PORT')
+process.env.PORT=String(port)
+const base='http://127.0.0.1:'+port+'/sensor'
+function projector(){
+ const manual=process.env.PROJECTOR_POSITION
+ if(manual){
+   if(!/^-?\d+,-?\d+$/.test(manual))throw Error('Expected PROJECTOR_POSITION=x,y')
+   return manual
+ }
+ if(process.platform==='win32'){
+   const screens=require('node:child_process').execFileSync('powershell.exe',['-NoProfile','-Command',
+     'Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Screen]::AllScreens | Where-Object { -not $_.Primary } | ForEach-Object { "$($_.Bounds.X),$($_.Bounds.Y)" }'
+   ],{encoding:'utf8',windowsHide:true}).trim()
+   if(/^-?\d+,-?\d+$/.test(screens))return screens
+ }
+ throw Error('Select an extended display with PROJECTOR_POSITION=x,y. See docs/hardware.md')
+}
 const headers={'X-Map-It':'1'}
 const info=async()=> (await fetch(base,{headers,signal:AbortSignal.timeout(1600)})).json()
 async function start(){
  let server,cam,remote,done=false,tracking=false
  fs.mkdirSync('.run',{recursive:true})
- const position=process.env.PROJECTOR_POSITION||'1920,0'
+ const position=projector()
  const b=await chromium.launchPersistentContext('',{channel:'chrome',headless:false,viewport:null,
  args:['--window-position='+position,'--start-fullscreen','--kiosk','--force-device-scale-factor=1'],ignoreDefaultArgs:['--enable-automation']})
  try{
@@ -19,16 +36,15 @@ async function start(){
  await p.goto(pathToFileURL('show/tide.html').href)
  await p.waitForTimeout(600)
  await p.exposeFunction('quitTide',()=>done=true)
- await p.keyboard.press('Enter')
- await p.evaluate(()=>{const fit=()=>{canvas.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,177.77778vh);height:min(100vh,56.25vw)'};fit()})
- console.log('音频状态',await p.evaluate(()=>sound?.state))
- if(!await info().catch(()=>null)){
-   server=spawn(process.execPath,['server.js','--camera'],{stdio:'inherit'})
-   await p.waitForTimeout(1400)
- }
+ await p.evaluate(()=>canvas.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,177.77778vh);height:min(100vh,56.25vw)')
+ server=spawn(process.execPath,['server.js','--camera'],{stdio:['ignore','pipe','inherit']})
+ await Promise.race([require('node:events').once(server.stdout,'data'),
+   require('node:events').once(server,'exit').then(()=>{throw Error('Camera server failed. Check PORT and OpenSSL.')})])
+ server.on('exit',()=>done=true)
+ server.stdout.resume()
  if(!(await info()).connected){
-   remote=await chromium.launchPersistentContext('',{channel:'chrome',headless:false,viewport:null,args:['--window-position=90,60','--window-size=930,970']})
-   await remote.pages()[0].goto('http://127.0.0.1:8420/remote')
+   remote=await chromium.launchPersistentContext('',{channel:'chrome',headless:false,viewport:null,args:[]})
+   await remote.pages()[0].goto(base.replace('/sensor','/remote'))
  }
  while(!done){
   if(!cam&&(await info()).shadow){
@@ -40,7 +56,7 @@ async function start(){
       if(s.error)console.error('指影暂停，请在手机重新开启互动。',s.error)
       else if(s.mode==='play')console.log('已定位，正在学习一轮动画，请先移开手影，约 27 秒。')
       else if(s.ready)console.log('指影已就绪，可以伸手。')
-      else if(!s.point)console.log(line)
+      else if(s.mode)console.log('Keep the projection clear until ready.')
       p.evaluate(s=>{
         if(s.mode){mode=s.mode;origin=performance.now();prev=-1;events=[];lastTouch=-100;inside=-1;input=null}
         if(s.ready||s.error){
@@ -57,6 +73,7 @@ async function start(){
         }
       },s).then(i=>{if(i!=null)console.log('触碰组件',i,s.point)}).catch(e=>{if(!done)console.error(e.message)})
     })
+    cam.on('error',e=>{console.error(e.message);done=true})
     cam.on('exit',()=>{cam=null;tracking=false;p.evaluate(()=>mode='play').catch(()=>{})})
   }
   await new Promise(r=>setTimeout(r,650))
@@ -67,9 +84,8 @@ async function start(){
     await new Promise(r=>setTimeout(r,250))
     await fetch(base+'/off',{headers,method:'POST'}).catch(()=>{})
   }
-  await remote?.close()
-  await b.close()
   server?.kill()
+  await Promise.allSettled([remote?.close(),b.close()])
  }
 }
 start()

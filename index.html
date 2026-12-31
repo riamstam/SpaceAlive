@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceAlive · 万物有灵</title>
+<style>
+*{box-sizing:border-box}body{background:#070913;color:#ecf2ff;margin:0;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1200px;margin:auto;padding:32px 5vw 72px}header,nav{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}
+header{border-bottom:1px solid #253140;padding-bottom:20px}b,small{color:#78ebdf;letter-spacing:.12em;font-size:13px}
+a{color:inherit;text-decoration:none}a:hover{color:#78ebdf}h1{font-size:clamp(38px,6vw,82px);line-height:1.15;margin:56px 0 18px;letter-spacing:-.04em}
+p,nav{color:#adb8ce}section{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:38px 0}
+img{width:100%;display:block;border-radius:12px}article{padding:26px 0;border-top:1px solid #253140}
+h2{margin:12px 0 4px;font-size:21px}p{margin:0 0 14px}button{cursor:pointer;background:#78ebdf;border:0;border-radius:8px;padding:12px 20px;font-weight:bold}
+@media(max-width:780px){section{grid-template-columns:1fr}}
+
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;align-items:center;padding:36px 0}
+h1{font-size:clamp(36px,5vw,62px);margin:12px 0 18px}
+.play{display:inline-block;background:#78ebdf;color:#071220;padding:10px 22px;border-radius:8px;font-weight:700}
+.play:hover{background:white;color:black}section{margin:16px 0 10px}
+article{padding:20px 0 4px}section p{font-size:15px}
+@media(max-width:780px){.hero{grid-template-columns:1fr}.hero img{grid-row:1}header{font-size:14px}}
+</style>
+<main>
+<header><b>SPACEALIVE　/　万物有灵</b><nav><a href="README.zh-CN.md">使用说明</a><a href="README.md">English</a></nav></header>
+<div class="hero">
+<div><small>本地互动体验</small><h1>潮汐花园</h1>
+<p>让鼠标划过花心，点亮水母游过的路径。点击画面开启声音。离线体验无需安装，也不会打开摄像头。</p>
+<a class="play" href="show/tide.html">进入花园　↗</a></div>
+<img src="docs/images/tide.png" alt="潮汐花园中的光花和鱼缸">
+</div>
+<article><small>作品图鉴　/　仅展示效果</small>
+<section>
+<div><img src="docs/images/solar-wind.png" alt="发光恒星和行星"><h2>太阳风</h2><p>手影碰到哪颗行星，光环就从哪里散开。长按投影开关，空调确认开关状态后，星系随之亮起或暗下。</p></div>
+<div><img src="docs/images/music-box.png" alt="柜门上的音箱和抽屉上的播放键"><h2>光之音乐盒</h2><p>把柜门变成音箱。碰音盆播放或暂停，碰抽屉两端切歌，中间的加减键调音量。</p></div>
+<div><img src="docs/images/table.png" alt="墙面元素球与桌面的蓝色波纹"><h2>互动桌子</h2><p>触碰墙上的元素球，桌面的颜色升起与它交换。蓝球落下，水波铺开，桌下灯带同步变蓝。</p></div>
+</section></article>
+<article><small>联动原理</small><p>手影识别产生事件，独立的本地程序通过已授权的设备接口控制空调或灯光。空调先读状态，再明确开或关并回读。灯带在元素落桌时切换颜色。公开版只介绍流程，不会连接这些设备。</p></article>
+<article><small>AI AGENT　/　从一句话开始</small>
+<h2>准备电脑、投影仪、手机和支架</h2>
+<p id="prompt">读 AGENTS.md，帮我用手机后摄和投影仪运行《潮汐花园》，检查环境和扩展屏，等我扫码授权后完成定位和空场学习，再陪我验证花朵触碰与松手重触，现场数据只留本机。</p>
+<button onclick="navigator.clipboard.writeText(document.getElementById('prompt').innerText).then(()=>this.textContent='已复制').catch(()=>this.textContent='请选中文字复制')">复制给 AI Agent</button>
+</article></main></html>

@@ -69,7 +69,7 @@ test('phone links rotate and only match the selected private subnet', () => {
 })
 
 test('手机配对仅选择同网段的实体无线网卡', () => {
-  const wifi = [{family:'IPv4',address:'192.168.31.103',cidr:'192.168.31.103/24'}]
+  const wifi = [{family:'IPv4',address:'192.168.31.20',cidr:'192.168.31.20/24'}]
   assert.throws(() => pair(8420, {'VirtualBox':wifi}))
   const p = pair(8420,{WLAN:wifi})
   assert.ok(!p.allows('192.168.30.5'))

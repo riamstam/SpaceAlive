@@ -9,7 +9,8 @@ __pycache__/
 
 # Local measurements, personal projects, exports and credentials
 scene/*
-!scene/*.example.json
+!scene/layout.example.json
+!scene/rig.example.json
 .env
 .env.*
 *.key
@@ -19,3 +20,17 @@ scene/*
 *.pfx
 *.npz
 *.crt
+
+projects/
+local/
+*.zip
+*.mp4
+*.jpg
+*.jpeg
+*.wav
+*.mp3
+*.png
+!docs/images/tide.png
+!docs/images/solar-wind.png
+!docs/images/music-box.png
+!docs/images/table.png

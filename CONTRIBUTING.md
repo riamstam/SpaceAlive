@@ -1,15 +1,17 @@
-# Contributing · 参与开发
+# Contributing
 
-Follow the [setup instructions](README.md) or [中文说明](README.zh-CN.md). Keep changes scoped to one behavior. Include reproduction steps and distinguish synthetic tests from real projection checks.
+Read AGENTS.md. Use synthetic fixtures, dedicated workspaces and original or redistributable content. Keep English and Chinese entry points in sync. Preserve upstream attribution.
 
-```powershell
+After installing both sets of dependencies run:
+
+```sh
 npm test
-.venv\Scripts\python.exe -m unittest discover -s tests
 npm run test:tide
-npm run test:mobile
+node tests/gallery.cjs
 npm run smoke
+npm run test:mobile
 ```
 
-On Linux and macOS use `.venv/bin/python`. Mobile tests use a simulated camera and require a private network interface. The smoke test builds a synthetic scene and checks offline playback.
+Use the venv Python interpreter to run `-m unittest discover -s tests`. Browser tests need Chrome. The mobile test opens a temporary LAN listener and uses fake media. Run only on a trusted network. No physical projector is tested by CI.
 
-提交前请说明改动、复现步骤和验证范围。请区分模拟测试与实机测试。公开示例请使用合成场景，勿提交个人照片、扫描数据、配对码或密钥。
+Keep Tidal Garden as the only bundled demo. Review static case images manually and never bundle other projects, their assets or their source code. Add new public files explicitly to release-files.txt. Run `python scripts/release.py` to build the allowlisted archive under dist. Never submit a workspace archive.

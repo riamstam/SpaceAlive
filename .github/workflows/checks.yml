@@ -19,3 +19,5 @@ jobs:
       - run: npm test
       - run: .venv/bin/python -m unittest discover -s tests
       - run: npm run test:tide
+      - run: node tests/gallery.cjs
+      - run: python scripts/release.py

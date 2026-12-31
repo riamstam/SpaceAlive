@@ -1,5 +1,5 @@
 """Local, memory-only shadow tracking using live planar calibration."""
-import itertools, json, time, sys
+import os, itertools, json, time, sys
 from urllib.request import Request,urlopen
 import numpy as np
 import cv2
@@ -86,7 +86,7 @@ def flower_contact(frame,base,pts):
                 return i,centre-12+[x,y]
 
 def request(action):
-    req=Request('http://127.0.0.1:8420/sensor/'+action,headers={'X-Map-It':'1'},data=b'')
+    req=Request('http://127.0.0.1:'+os.environ.get('PORT','8420')+'/sensor/'+action,headers={'X-Map-It':'1'},data=b'')
     with urlopen(req,timeout=5) as r:return r.read()
 def sample():
     return np.frombuffer(request('shadow'),'uint8').reshape(180,320)

@@ -10,7 +10,7 @@ import {pair} from './lan.js'
 
 function certificate(address) {
   const dir = mkdtempSync(join(tmpdir(),'map-it-'))
-  const exe = 'C:/Program Files/Git/usr/bin/openssl.exe'
+  const exe = process.env.ProgramFiles ? join(process.env.ProgramFiles,'Git','usr','bin','openssl.exe') : ''
   try {
     execFileSync(existsSync(exe) ? exe : 'openssl',['req','-x509','-newkey','rsa:2048',
       '-nodes','-days','2','-subj','/CN=map-it','-addext','subjectAltName=IP:'+address,

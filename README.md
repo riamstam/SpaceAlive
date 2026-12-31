@@ -1,18 +1,39 @@
 # SpaceAlive · 万物有灵
 
-[简体中文](README.zh-CN.md) · [MIT](LICENSE) · v0.1.0
+[简体中文](README.zh-CN.md) · [MIT](LICENSE) · 0.2.0 preview
 
-Turn a wall into an interactive aquarium. Two jellyfish follow a continuous loop through a pair of flowers, a bubble jar and a tank. Move your pointer or cast a shadow over a flower to hear a chime and send a ripple across its petals.
+**Turn a wall into an interactive world.** A phone sees shadows, a computer maps them to visual targets, and a projector paints the response back onto the wall.
 
-![Tide Garden running in Chrome](docs/tide.png)
+## Play Tidal Garden locally
 
-### Try it in a browser
+![Tidal Garden](docs/images/tide.png)
 
-Download the repository and open [show/tide.html](show/tide.html) locally in Chrome. Click to enable sound. Move over the flowers or tank. **M** toggles sound and **Space** blacks out the picture. This standalone demo works offline without a camera.
+Download or clone, open [index.html](index.html) and select the garden, or open [show/tide.html](show/tide.html) directly. Sweep over the flowers with your pointer. Click for sound, M to mute, Space for blackout. No installation or camera needed.
 
-### Use a phone as the camera
+## Case studies · images only
 
-The experimental shadow tracker uses a flat 16:9 projection area. For the Windows setup below, install Node.js 22+, Python 3.12, Chrome and OpenSSL (included with Git for Windows). Connect the computer and phone to the same trusted private network.
+| Solar Wind | Music Box | Interactive Table |
+| --- | --- | --- |
+| ![Simplified stars](docs/images/solar-wind.png) | ![Music Box](docs/images/music-box.png) | ![Table](docs/images/table.png) |
+| Touch planets to emit rings. The scene brightens or dims with the air conditioner. | Tap a projected speaker to play or pause. Use drawer controls to skip tracks and change volume. | A glowing orb trades colors with the tabletop. As it lands, the surface ripples and the light strip changes color. |
+
+These browser captures illustrate separate installations. Only Tidal Garden ships as a playable demo.
+
+**Device integration.** A separate local program handles authorized, paired devices. A sustained touch requests an explicit air conditioner state after a status check. The projection follows confirmed readback. Unknown state or timeout suspends commands. For lighting, the landing animation cues a Bluetooth color update. Acknowledgement does not verify the physical color. No appliance control code, pairing data or site measurements are included.
+
+## One prompt
+
+Open the repo in a coding agent with local file and terminal access. Try this in Codex or Claude Code.
+
+> Read AGENTS.md, set up Tidal Garden on my extended projector with my phone camera, wait for me to pair and allow capture, calibrate the wall, then help test every target, hold and release. Keep site data local.
+
+You position the hardware, approve access and test with your hand. For an original scene, ask the agent to create an independent project and preview it first. See the [agent workflow](.agents/skills/spacealive/SKILL.md).
+
+## Hardware and setup
+
+Use a computer with Chrome, an extended projector, a flat light wall, a fixed landscape phone with rear camera and a trusted shared LAN. USB webcams work for the separate mapping workflow. The shadow examples require a phone. Stable lighting matters. Shadows cannot establish physical contact depth.
+
+Install Git, Node.js 22+, Python 3.12 and OpenSSL. Windows PowerShell example below. From an extracted archive start at npm ci.
 
 ```powershell
 git clone https://github.com/riamstam/SpaceAlive.git
@@ -23,19 +44,16 @@ python -m venv .venv
 npm run tide
 ```
 
-1. Extend the desktop. By default Chrome opens at desktop coordinates `1920,0`. For a different arrangement, set `$env:PROJECTOR_POSITION="2560,0"` to a point on the projector before launching.
-2. On the computer, use the QR code in the Chinese control panel. If needed open [the local remote](http://127.0.0.1:8420/remote). Verify the temporary HTTPS certificate fingerprint against the console before proceeding. Stop if you cannot verify it.
-3. Fix the phone horizontally with all seven markers in view. Allow the rear camera, then tap **开启指影互动** (enable shadow interaction). Keep hands clear for about 30 seconds until **指影已就绪** appears. Pass a shadow over a lit flower. Other objects can trigger it too.
-4. Press **X** in the projection window to exit. Use the phone disconnect button to stop capture. Blackout alone leaves capture active.
+On macOS/Linux use python3 and .venv/bin/python. Windows detects a single secondary display. For other setups set PROJECTOR_POSITION to the measured desktop origin of the projector as x,y. Check the [hardware guide](docs/hardware.md).
 
-### Map your own room
+1. Scan the QR on the local console. Verify the temporary certificate address and fingerprint before trusting it. Stop if uncertain.
+2. Allow the rear camera and tap 开启指影互动. Keep the full projection in view and the phone in the foreground. Stand clear until the terminal shows 指影已就绪.
+3. Sweep a shadow upward over a flower, move away and repeat. Enter enables sound. Restart after moving hardware. Press X to exit and disconnect the phone camera.
 
-The [map-it workflow](.agents/skills/map-it/SKILL.md) covers structured light, masks and verification. Use `npm run camera` for the phone bridge or `npm start` for a webcam. Edit [show/index.js](show/index.js) after calibration. With a verified scene, `npm run build` exports `dist/show.html`. The Tide Garden canvas demo runs independently of that export and uses a single plane, so objects at different depths can be misaligned.
+## Workflows
 
-### Development
+The garden uses seven projected markers and trajectory tracking. The [contact module](engine/contact.js) and [local detector](show/shadow.py) are available for developers building custom targets. Use the [map-it workflow](.agents/skills/map-it/SKILL.md) for real surfaces with depth. Run `npm run camera` for phone mapping or `npm start` for a webcam. Once measured and verified, `npm run build` exports an offline mapped show. Live interaction still needs a sensor.
 
-Run `npm test`, `npm run test:tide`, `npm run test:mobile`, `npm run smoke` and `.venv\Scripts\python.exe -m unittest discover -s tests`. Browser tests use Chrome. Phone tests require a private LAN interface. Test a real installation separately.
+[Privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Interaction guide](docs/shadow-interaction.md) · [Troubleshooting](docs/troubleshooting.md)
 
-Keep captures, certificates, pairing links, personal scene data and site-specific exports private. Review any files before sharing. See [contributing](CONTRIBUTING.md).
-
-Based on [ardov/map-it](https://github.com/ardov/map-it/commit/16f7b7f), © 2026 ardov. SpaceAlive adds a Chinese console, phone camera bridge, shadow tracking and an interactive audiovisual demo. The original [MIT notice](LICENSE) is preserved.
+Built on [ardov/map-it](https://github.com/ardov/map-it/commit/16f7b7f). Original MIT license retained.
